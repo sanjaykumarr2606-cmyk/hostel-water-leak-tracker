@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Water Leak Tracker | Sahyadri College Hostel</title>
+<style>
+:root{--bg:#f0f9ff;--card:#ffffff;--primary:#0284c7;--primary-dark:#0369a1;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--danger:#dc2626;--warn:#d97706;--ok:#16a34a;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+body{background:var(--bg,#f0f9ff);color:var(--text,#0f172a);line-height:1.5;min-height:100vh;display:flex;flex-direction:column;}
+header{background:linear-gradient(135deg,var(--primary,#0284c7),var(--primary-dark,#0369a1));color:#fff;padding:1.5rem 1rem;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+header h1{font-size:1.6rem;margin-bottom:.25rem;}
+header p{font-size:.95rem;opacity:.92;}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;background:var(--card,#fff);padding:.75rem 1rem;border-bottom:1px solid var(--border,#cbd5e1);position:sticky;top:0;z-index:10;}
+.tab-btn{border:1px solid var(--border,#cbd5e1);background:#f8fafc;color:var(--text,#0f172a);padding:.55rem 1rem;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;transition:all .2s;}
+.tab-btn:hover{border-color:var(--primary,#0284c7);color:var(--primary,#0284c7);}
+.tab-btn.active{background:var(--primary,#0284c7);color:#fff;border-color:var(--primary,#0284c7);}
+main{max-width:960px;width:100%;margin:1.5rem auto;padding:0 1rem;flex:1;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.card{background:var(--card,#fff);border:1px solid var(--border,#cbd5e1);border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+h2{font-size:1.25rem;margin-bottom:1rem;color:var(--primary-dark,#0369a1);}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.form-group{margin-bottom:1rem;}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:.35rem;}
+input,select,textarea{width:100%;padding:.6rem .75rem;border:1px solid var(--border,#cbd5e1);border-radius:8px;font-size:.95rem;background:#fff;color:var(--text,#0f172a);}
+textarea{min-height:90px;resize:vertical;}
+.btn{background:var(--primary,#0284c7);color:#fff;border:none;padding:.65rem 1.25rem;border-radius:8px;font-weight:600;cursor:pointer;font-size:.95rem;}
+.btn:hover{background:var(--primary-dark,#0369a1);}
+.btn-secondary{background:#e2e8f0;color:var(--text,#0f172a);}
+.btn-secondary:hover{background:#cbd5e1;}
+.alert{padding:.9rem 1rem;border-radius:8px;margin-bottom:1rem;border:1px solid;display:none;}
+.alert.show{display:block;}
+.alert-ok{background:#dcfce7;border-color:#86efac;color:#166534;}
+.alert-err{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1rem;}
+.stat-box{background:var(--card,#fff);border:1px solid var(--border,#cbd5e1);border-radius:10px;padding:.9rem;text-align:center;}
+.stat-num{font-size:1.6rem;font-weight:700;color:var(--primary,#0284c7);}
+.stat-label{font-size:.82rem;color:var(--muted,#64748b);font-weight:600;}
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;}
+.st-Reported{background:#fee2e2;color:var(--danger,#dc2626);}
+.st-InProgress{background:#fef3c7;color:var(--warn,#d97706);}
+.st-Resolved{background:#dcfce7;color:var(--ok,#16a34a);}
+.sev-Critical,.sev-High{color:var(--danger,#dc2626);font-weight:700;}
+.report-item{border:1px solid var(--border,#cbd5e1);border-radius:10px;padding:1rem;margin-bottom:.75rem;background:#fff;}
+.report-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.meta{font-size:.85rem;color:var(--muted,#64748b);margin-bottom:.4rem;}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem;margin-bottom:1rem;align-items:end;}
+.staff-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;align-items:center;}
+.staff-controls select,.staff-controls input{width:auto;flex:1;min-width:150px;}
+footer{text-align:center;padding:1rem;font-size:.85rem;color:var(--muted,#64748b);border-top:1px solid var(--border,#cbd5e1);background:var(--card,#fff);}
+</style>
+</head>
+<body>
+<header>
+<h1>Hostel Water Leak Tracker</h1>
+<p>Sahyadri College Hostel, Adyar, Mangaluru</p>
+</header>
+<nav role="tablist">
+<button class="tab-btn active" data-tab="report">Report a leak</button>
+<button class="tab-btn" data-tab="track">Track a report</button>
+<button class="tab-btn" data-tab="staff">Staff dashboard</button>
+<button class="tab-btn" data-tab="about">About project</button>
+</nav>
+<main>
+<section id="tab-report" class="tab-panel active">
+<div class="card">
+<h2>Report a Water Leak</h2>
+<div id="report-alert" class="alert alert-ok"></div>
+<form id="leak-form">
+<div class="grid">
+<div class="form-group">
+<label for="rep-name">Your Name</label>
+<input id="rep-name" type="text" required placeholder="e.g. Rahul Shetty">
+</div>
+<div class="form-group">
+<label for="rep-block">Hostel Block</label>
+<select id="rep-block" required>
+<option value="">Select block</option>
+<option>Boys Hostel - Block A</option>
+<option>Boys Hostel - Block B</option>
+<option>Girls Hostel - Block C</option>
+<option>PG &amp; Staff Quarters</option>
+<option>Mess &amp; Common Area</option>
+</select>
+</div>
+<div class="form-group">
+<label for="rep-room">Room / Specific Location</label>
+<input id="rep-room" type="text" required placeholder="e.g. Room 204 / 2nd Floor Washroom">
+</div>
+<div class="form-group">
+<label for="rep-type">Leak Type</label>
+<select id="rep-type" required>
+<option value="">Select leak type</option>
+<option>Dripping Tap</option>
+<option>Pipe Burst / Joint Leak</option>
+<option>Toilet Flush Leak</option>
+<option>Overhead Tank Overflow</option>
+<option>Ceiling / Wall Seepage</option>
+<option>Drinking Water Cooler Leak</option>
+</select>
+</div>
+<div class="form-group">
+<label for="rep-severity">Severity</label>
+<select id="rep-severity" required>
+<option>Low</option>
+<option selected>Medium</option>
+<option>High</option>
+<option>Critical</option>
+</select>
+</div>
+</div>
+<div class="form-group">
+<label for="rep-desc">Description</label>
+<textarea id="rep-desc" required placeholder="Describe the leak, approximate water flow, and any safety hazard..."></textarea>
+</div>
+<button type="submit" class="btn">Submit Leak Report</button>
+</form>
+</div>
+</section>
+
+<section id="tab-track" class="tab-panel">
+<div class="card">
+<h2>Track a Report</h2>
+<div class="filters">
+<div class="form-group" style="margin-bottom:0;">
+<label for="track-input">Tracking ID or Keyword</label>
+<input id="track-input" type="text" placeholder="e.g. WL-1001 or Block A">
+</div>
+<button id="track-btn" class="btn" type="button">Search Report</button>
+<button id="track-all-btn" class="btn btn-secondary" type="button">Show Recent</button>
+</div>
+<div id="track-results"></div>
+</div>
+</section>
+
+<section id="tab-staff" class="tab-panel">
+<div class="stats" id="staff-stats"></div>
+<div class="card">
+<h2>Maintenance Staff Dashboard</h2>
+<div class="filters">
+<div>
+<label for="f-status">Status</label>
+<select id="f-status">
+<option value="All">All Statuses</option>
+<option value="Reported">Reported</option>
+<option value="In Progress">In Progress</option>
+<option value="Resolved">Resolved</option>
+</select>
+</div>
+<div>
+<label for="f-block">Block</label>
+<select id="f-block">
+<option value="All">All Blocks</option>
+<option>Boys Hostel - Block A</option>
+<option>Boys Hostel - Block B</option>
+<option>Girls Hostel - Block C</option>
+<option>PG &amp; Staff Quarters</option>
+<option>Mess &amp; Common Area</option>
+</select>
+</div>
+<div>
+<label for="f-severity">Severity</label>
+<select id="f-severity">
+<option value="All">All Severities</option>
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+<option>Critical</option>
+</select>
+</div>
+<div>
+<label for="f-search">Keyword</label>
+<input id="f-search" type="text" placeholder="ID, room, or name">
+</div>
+<div>
+<button id="clear-filters" class="btn btn-secondary" type="button" style="width:100%;">Clear Filters</button>
+</div>
+</div>
+<div id="staff-list"></div>
+</div>
+</section>
+
+<section id="tab-about" class="tab-panel">
+<div class="card">
+<h2>About Hostel Water Leak Tracker</h2>
+<p style="margin-bottom:.75rem;">The <strong>Hostel Water Leak Tracker</strong> is a campus water-conservation and maintenance utility built for <strong>Sahyadri College Hostel, Adyar, Mangaluru</strong>. It enables hostel residents to report plumbing leaks in seconds and helps maintenance staff prioritize repairs before minor drips become major water waste.</p>
+<h3 style="font-size:1.05rem;margin:1rem 0 .4rem;color:var(--primary-dark,#0369a1);">How It Works</h3>
+<ul style="margin-left:1.25rem;margin-bottom:.75rem;">
+<li><strong>1. Report:</strong> Students submit the block, room/location, leak type, and severity to receive a unique Tracking ID.</li>
+<li><strong>2. Track:</strong> Residents can look up their Tracking ID anytime to see whether the issue is Reported, In Progress, or Resolved.</li>
+<li><strong>3. Resolve:</strong> Hostel plumbing staff filter open tickets by block or severity, update repair statuses, and log maintenance notes.</li>
+</ul>
+<h3 style="font-size:1.05rem;margin:1rem 0 .4rem;color:var(--primary-dark,#0369a1);">Hostel Maintenance Contacts</h3>
+<p style="margin-bottom:.5rem;">For urgent pipe bursts or overhead tank overflows, please also inform the Hostel Warden Office or Maintenance Desk at Sahyadri Campus, Adyar, Mangaluru (575007).</p>
+<p style="font-size:.88rem;color:var(--muted,#64748b);">Data Persistence: Reports and status updates are saved locally in your browser via <code>localStorage</code>.</p>
+</div>
+</section>
+</main>
+<footer>Sahyadri College Hostel, Adyar, Mangaluru &bull; Water Conservation Initiative</footer>
+<script>
+(function(){
+var KEY='sahyadri_leak_reports_v1';
+var seed=[
+{id:'WL-1001',name:'Karthik Rao',block:'Boys Hostel - Block A',room:'2nd Floor Washroom',type:'Dripping Tap',severity:'Medium',desc:'Washbasin tap #3 dripping continuously.',status:'In Progress',note:'Washer replacement scheduled.',created:'2025-02-20 09:15'},
+{id:'WL-1002',name:'Ananya Nayak',block:'Girls Hostel - Block C',room:'Room 112 Corridor',type:'Ceiling / Wall Seepage',severity:'High',desc:'Damp patch and slow drip near corridor light.',status:'Reported',note:'',created:'2025-02-21 14:40'},
+{id:'WL-1003',name:'Suresh',block:'Mess & Common Area',room:'Handwash Bay',type:'Pipe Burst / Joint Leak',severity:'Critical',desc:'PVC elbow joint spraying water under sink.',status:'Resolved',note:'Replaced elbow joint and sealed.',created:'2025-02-19 07:30'}
+];
+function load(){
+try{
+var raw=localStorage.getItem(KEY);
+if(!raw){localStorage.setItem(KEY,JSON.stringify(seed));return seed.slice();}
+var parsed=JSON.parse(raw);
+return Array.isArray(parsed)?parsed:seed.slice();
+}catch(e){return seed.slice();}
+}
+function save(list){
+try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}
+}
+function esc(s){
+return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function statusClass(st){
+return 'st-'+String(st).replace(/\s+/g,'');
+}
+function nextId(list){
+var max=1000;
+list.forEach(function(r){
+var m=/WL-(\d+)/.exec(r.id);
+if(m){var n=parseInt(m[1],10);if(n>max)max=n;}
+});
+return 'WL-'+(max+1);
+}
+function nowStr(){
+var d=new Date();
+return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+var tabs=document.querySelectorAll('.tab-btn');
+var panels=document.querySelectorAll('.tab-panel');
+function switchTab(name){
+tabs.forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===name);});
+panels.forEach(function(p){p.classList.toggle('active',p.id==='tab-'+name);});
+if(name==='track')renderTrack();
+if(name==='staff')renderStaff();
+}
+tabs.forEach(function(b){
+b.addEventListener('click',function(){switchTab(b.getAttribute('data-tab'));});
+});
+document.getElementById('leak-form').addEventListener('submit',function(e){
+e.preventDefault();
+var list=load();
+var id=nextId(list);
+var item={
+id:id,
+name:document.getElementById('rep-name').value.trim(),
+block:document.getElementById('rep-block').value,
+room:document.getElementById('rep-room').value.trim(),
+type:document.getElementById('rep-type').value,
+severity:document.getElementById('rep-severity').value,
+desc:document.getElementById('rep-desc').value.trim(),
+status:'Reported',
+note:'',
+created:nowStr()
+};
+list.unshift(item);
+save(list);
+var al=document.getElementById('report-alert');
+al.innerHTML='Report submitted! Your Tracking ID is <strong>'+esc(id)+'</strong>. <button type="button" class="btn btn-secondary" style="margin-left:.5rem;padding:.25rem .6rem;font-size:.85rem;" id="go-track-btn">Track Now</button>';
+al.classList.add('show');
+document.getElementById('go-track-btn').addEventListener('click',function(){
+document.getElementById('track-input').value=id;
+switchTab('track');
+});
+e.target.reset();
+});
+function renderTrack(showAll){
+var q=document.getElementById('track-input').value.trim().toLowerCase();
+var list=load();
+var matches=q?list.filter(function(r){
+return r.id.toLowerCase().indexOf(q)>-1||r.block.toLowerCase().indexOf(q)>-1||r.room.toLowerCase().indexOf(q)>-1||r.name.toLowerCase().indexOf(q)>-1;
+}):(showAll?list:list.slice(0,5));
+var box=document.getElementById('track-results');
+if(!matches.length){box.innerHTML='<p class="meta">No matching reports found.</p>';return;}
+box.innerHTML=matches.map(function(r){
+return '<div class="report-item"><div class="report-head"><strong>'+esc(r.id)+' &mdash; '+esc(r.type)+'</strong><span class="badge '+statusClass(r.status)+'">'+esc(r.status)+'</span></div><div class="meta">'+esc(r.block)+' | '+esc(r.room)+' | Severity: <span class="sev-'+esc(r.severity)+'">'+esc(r.severity)+'</span> | Reported: '+esc(r.created)+' by '+esc(r.name)+'</div><p>'+esc(r.desc)+'</p>'+(r.note?'<p class="meta" style="margin-top:.4rem;"><strong>Staff Note:</strong> '+esc(r.note)+'</p>':'')+'</div>';
+}).join('');
+}
+document.getElementById('track-btn').addEventListener('click',function(){renderTrack(true);});
+document.getElementById('track-all-btn').addEventListener('click',function(){document.getElementById('track-input').value='';renderTrack(true);});
+document.getElementById('track-input').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();renderTrack(true);}});
+function renderStaff(){
+var list=load();
+var tot=list.length;
+var rep=list.filter(function(r){return r.status==='Reported';}).length;
+var inp=list.filter(function(r){return r.status==='In Progress';}).length;
+var res=list.filter(function(r){return r.status==='Resolved';}).length;
+document.getElementById('staff-stats').innerHTML=
+'<div class="stat-box"><div class="stat-num">'+tot+'</div><div class="stat-label">Total Reports</div></div>'+
+'<div class="stat-box"><div class="stat-num" style="color:var(--danger,#dc2626);">'+rep+'</div><div class="stat-label">Reported</div></div>'+
+'<div class="stat-box"><div class="stat-num" style="color:var(--warn,#d97706);">'+inp+'</div><div class="stat-label">In Progress</div></div>'+
+'<div class="stat-box"><div class="stat-num" style="color:var(--ok,#16a34a);">'+res+'</div><div class="stat-label">Resolved</div></div>';
+var fs=document.getElementById('f-status').value;
+var fb=document.getElementById('f-block').value;
+var fsev=document.getElementById('f-severity').value;
+var fq=document.getElementById('f-search').value.trim().toLowerCase();
+var filtered=list.filter(function(r){
+if(fs!=='All'&&r.status!==fs)return false;
+if(fb!=='All'&&r.block!==fb)return false;
+if(fsev!=='All'&&r.severity!==fsev)return false;
+if(fq&&r.id.toLowerCase().indexOf(fq)===-1&&r.room.toLowerCase().indexOf(fq)===-1&&r.name.toLowerCase().indexOf(fq)===-1&&r.desc.toLowerCase().indexOf(fq)===-1)return false;
+return true;
+});
+var container=document.getElementById('staff-list');
+if(!filtered.length){container.innerHTML='<p class="meta">No reports match the selected filters.</p>';return;}
+container.innerHTML=filtered.map(function(r){
+return '<div class="report-item" data-id="'+esc(r.id)+'"><div class="report-head"><strong>'+esc(r.id)+' &mdash; '+esc(r.type)+'</strong><span class="badge '+statusClass(r.status)+'">'+esc(r.status)+'</span></div><div class="meta">'+esc(r.block)+' | '+esc(r.room)+' | Severity: <span class="sev-'+esc(r.severity)+'">'+esc(r.severity)+'</span> | '+esc(r.created)+' | '+esc(r.name)+'</div><p>'+esc(r.desc)+'</p><div class="staff-controls"><select class="st-select"><option'+(r.status==='Reported'?' selected':'')+'>Reported</option><option'+(r.status==='In Progress'?' selected':'')+'>In Progress</option><option'+(r.status==='Resolved'?' selected':'')+'>Resolved</option></select><input type="text" class="st-note" placeholder="Add maintenance note..." value="'+esc(r.note)+'"><button type="button" class="btn st-save">Update</button></div></div>';
+}).join('');
+container.querySelectorAll('.st-save').forEach(function(btn){
+btn.addEventListener('click',function(){
+var card=btn.closest('.report-item');
+var id=card.getAttribute('data-id');
+var newSt=card.querySelector('.st-select').value;
+var newNote=card.querySelector('.st-note').value.trim();
+var all=load();
+all.forEach(function(item){if(item.id===id){item.status=newSt;item.note=newNote;}});
+save(all);
+renderStaff();
+});
+});
+}
+['f-status','f-block','f-severity'].forEach(function(id){document.getElementById(id).addEventListener('change',renderStaff);});
+document.getElementById('f-search').addEventListener('input',renderStaff);
+document.getElementById('clear-filters').addEventListener('click',function(){
+document.getElementById('f-status').value='All';
+document.getElementById('f-block').value='All';
+document.getElementById('f-severity').value='All';
+document.getElementById('f-search').value='';
+renderStaff();
+});
+renderTrack();
+})();
+</script>
+</body>
+</html>
